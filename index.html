@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HRDS · план 2026–2027</title>
+  <style>
+    :root {
+      --bg: #e7e9ef;
+      --paper: #ffffff;
+      --ink: #1c1f26;
+      --muted: #667084;
+      --line: #e4e7ee;
+      --label: 292px;
+      --month: 112px;
+      --row: 42px;
+      --head: 58px;
+      --design: #5b4db8;
+      --design-ink: #ffffff;
+      --dev: #e4b33a;
+      --dev-ink: #3a2a06;
+      --both: #1c8b74;
+      --both-ink: #ffffff;
+      --crit: #c5364e;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.35 "Avenir Next", "Segoe UI", sans-serif;
+    }
+
+    .top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 18px 22px 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+    }
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      max-width: 640px;
+    }
+    .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    button.chip, button.text {
+      border: 1px solid #d5d8e0;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button.chip[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    button.chip .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+    .dot.design { background: var(--design); }
+    .dot.dev { background: var(--dev); }
+    .dot.both { background: var(--both); }
+    button.text { border-radius: 8px; }
+    button:focus-visible { outline: 2px solid var(--design); outline-offset: 2px; }
+
+    .hint {
+      min-height: 1.2em;
+      margin: 0 22px 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .scroll {
+      margin: 0 16px 16px;
+      height: calc(100vh - 132px);
+      overflow: auto;
+      background: var(--paper);
+      border: 1px solid #d9dce4;
+      border-radius: 14px;
+      overscroll-behavior: contain;
+    }
+    .sheet { position: relative; min-width: calc(var(--label) + 13 * var(--month)); }
+
+    .head, .row, .group {
+      display: grid;
+      grid-template-columns: var(--label) 1fr;
+    }
+    .head {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      height: var(--head);
+    }
+    .corner, .gutter, .name {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      background: #fff;
+      border-right: 1px solid var(--line);
+    }
+    .corner {
+      display: flex;
+      align-items: flex-end;
+      padding: 0 14px 8px;
+      font-weight: 650;
+      z-index: 6;
+    }
+    .scale { position: relative; }
+    .quarters, .months {
+      display: grid;
+      grid-template-columns: repeat(13, var(--month));
+    }
+    .quarters span, .months span {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 8px 0;
+      white-space: nowrap;
+    }
+    .quarters span { font-weight: 650; color: var(--ink); padding-bottom: 0; }
+    .months span { padding-top: 2px; }
+    .months span.year { color: var(--ink); }
+
+    .group {
+      height: 34px;
+      background: #f6f7fa;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      padding: 0;
+    }
+    .group .gutter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      font-weight: 650;
+      background: #f6f7fa;
+    }
+    .group .rest { background: #f6f7fa; }
+    .caret { color: var(--muted); width: 12px; }
+
+    .row { height: var(--row); }
+    .row.hide, .group.hide { display: none; }
+    .name {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 14px;
+      min-width: 0;
+    }
+    .name b, .name small {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .name small { color: var(--muted); font-weight: 450; font-size: 12px; }
+    .track {
+      position: relative;
+      background:
+        linear-gradient(to right,
+          #f4f2fb 0 calc(1 * var(--month)),
+          #f8f9fb calc(1 * var(--month)) calc(4 * var(--month)),
+          #fff calc(4 * var(--month)) calc(7 * var(--month)),
+          #f8f9fb calc(7 * var(--month)) calc(10 * var(--month)),
+          #fff calc(10 * var(--month)) 100%),
+        repeating-linear-gradient(to right,
+          transparent 0,
+          transparent calc(var(--month) - 1px),
+          var(--line) calc(var(--month) - 1px),
+          var(--line) var(--month));
+    }
+    .bar {
+      position: absolute;
+      top: 7px;
+      height: 28px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 8px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      z-index: 1;
+    }
+    .bar:active, .bar.dragging { cursor: grabbing; z-index: 2; }
+    .bar.design { background: var(--design); color: var(--design-ink); }
+    .bar.dev { background: var(--dev); color: var(--dev-ink); }
+    .bar.both { background: var(--both); color: var(--both-ink); }
+    .bar.crit { box-shadow: inset 0 0 0 2px var(--crit); }
+    .bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .today {
+      position: absolute;
+      top: var(--head);
+      bottom: 0;
+      width: 2px;
+      background: #e0a100;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .today i {
+      position: sticky;
+      top: 62px;
+      display: block;
+      margin-left: 6px;
+      font-style: normal;
+      font-size: 11px;
+      font-weight: 700;
+      color: #9a6d00;
+    }
+
+    @media (max-width: 720px) {
+      :root { --label: 180px; --month: 84px; }
+      .top { flex-direction: column; align-items: flex-start; }
+      .tools { justify-content: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bar { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>HRDS · план 2026–2027</h1>
+      <p class="sub">Тяни полосу по месяцам. Сдвиг остаётся в этом браузере. Стрелки на клавиатуре двигают выбранную полосу на неделю.</p>
+    </div>
+    <div class="tools">
+      <button class="chip" type="button" data-lane="all" aria-pressed="true">Все</button>
+      <button class="chip" type="button" data-lane="design" aria-pressed="false"><i class="dot design"></i>design</button>
+      <button class="chip" type="button" data-lane="dev" aria-pressed="false"><i class="dot dev"></i>dev</button>
+      <button class="chip" type="button" data-lane="both" aria-pressed="false"><i class="dot both"></i>design + dev</button>
+      <button class="text" type="button" id="reset">Вернуть исходный план</button>
+    </div>
+  </header>
+  <p class="hint" id="hint">Красная обводка — Popup и Dropdown, описание до конца 2026.</p>
+  <div class="scroll" id="scroll">
+    <div class="sheet" id="sheet">
+      <div class="head">
+        <div class="corner">Работа</div>
+        <div class="scale" id="scale"></div>
+      </div>
+      <div id="rows"></div>
+      <div class="today" id="today" hidden><i>сейчас</i></div>
+    </div>
+  </div>
+  <script>
+    const MONTH_W = 112;
+    const MONTHS = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+    const Q = {
+      y26: Date.UTC(2026, 11, 1),
+      q1: Date.UTC(2027, 0, 1),
+      q2: Date.UTC(2027, 3, 1),
+      q3: Date.UTC(2027, 6, 1),
+      q4: Date.UTC(2027, 9, 1)
+    };
+    const LEN = { S: 14, M: 28, L: 70 };
+    const RANGE_START = Q.y26;
+    const RANGE_END = Date.UTC(2028, 0, 1);
+    const KEY = "hrds-gantt-v1";
+
+    const monthStarts = Array.from({ length: 14 }, (_, i) => Date.UTC(2026, 11 + i, 1));
+
+    const tasks = [
+      ["popup", "components", "Popup и Dropdown", "описать и объединить", "design", "M", "y26", true],
+      ["table-spec", "components", "Table v2", "спека и ячейки", "both", "L", "y26", false],
+      ["table-dev", "components", "Table v2", "ресайз и группировка", "dev", "L", "q1", false],
+      ["filter", "components", "Filter", "уже в разработке", "both", "L", "y26", false],
+      ["tag", "components", "Tag, Badge, Button, Link", "правило", "both", "M", "y26", false],
+      ["drawer", "components", "Drawer", "шторка", "both", "M", "y26", false],
+      ["dropdown", "components", "Dropdown и Suggest", "слоты", "both", "M", "y26", false],
+      ["summary-d", "components", "Summary", "макет", "design", "M", "y26", false],
+      ["summary-c", "components", "Summary", "код", "dev", "S", "q1", false],
+      ["cc-d", "components", "Control Card", "макет", "design", "M", "y26", false],
+      ["cc-c", "components", "Control Card", "код", "dev", "M", "q1", false],
+      ["car-d", "components", "Carousel", "макет", "design", "S", "y26", false],
+      ["car-c", "components", "Carousel", "код", "dev", "M", "q1", false],
+      ["acc-d", "components", "Accordion / Expandable", "макет", "design", "M", "y26", false],
+      ["acc-c", "components", "Accordion / Expandable", "код", "dev", "M", "q2", false],
+      ["pt-d", "components", "Popover и Tooltip", "правило и Figma", "design", "M", "y26", false],
+      ["pt-c", "components", "Popover и Tooltip", "код", "dev", "M", "q1", false],
+      ["crumbs", "components", "Breadcrumbs", "правило", "design", "S", "y26", false],
+      ["naming", "components", "Нейминги", "имена в Figma", "design", "M", "y26", false],
+      ["select", "components", "Select и Autocomplete", "design + dev", "both", "M", "q1", false],
+      ["input", "components", "Input", "менее красные ошибки", "both", "S", "q2", false],
+      ["notif", "components", "Notifications", "контракт", "both", "M", "q2", false],
+      ["mobile", "components", "Мобильные наборы", "Input, Select, Date, Modal", "both", "M", "q3", false],
+      ["yfm", "components", "YFMEditor", "контракт", "both", "M", "q3", false],
+      ["search", "components", "Intranet Search", "контракт", "both", "M", "q4", false],
+      ["depr", "components", "Deprecated", "чистка", "dev", "M", "q4", false],
+      ["pal-d", "variables", "Палитра", "дизайн", "design", "L", "y26", false],
+      ["pal-c", "variables", "Палитра", "код", "dev", "M", "q1", false],
+      ["type", "variables", "Типографика", "дизайн", "design", "M", "y26", false],
+      ["tok-d", "variables", "Токены скруглений, анимаций, z-index", "проработать", "design", "M", "q1", false],
+      ["tok-c", "variables", "Токены скруглений, анимаций, z-index", "внести в код", "dev", "M", "q2", false],
+      ["surf", "patterns", "Всплывающие поверхности", "описание", "design", "M", "y26", false],
+      ["forms", "patterns", "Формы", "описание", "design", "M", "y26", false],
+      ["empty", "patterns", "Пустые состояния и ошибки", "описание", "design", "M", "y26", false],
+      ["onb", "patterns", "Онбординг", "описание", "design", "M", "y26", false],
+      ["entity", "patterns", "Добавление сущности", "описание", "design", "S", "y26", false],
+      ["tpat", "patterns", "Таблица с фильтрами", "правило сборки", "design", "S", "y26", false],
+      ["load", "patterns", "Состояния загрузки", "описание", "design", "S", "q1", false],
+      ["auto", "patterns", "Автосохранение", "описание", "design", "S", "q1", false],
+      ["nav", "patterns", "Навигация второго уровня", "описание", "design", "M", "q2", false],
+      ["del", "patterns", "Удаление", "крестик или корзина", "design", "S", "q2", false],
+      ["files", "patterns", "Загрузка файлов", "описание", "design", "S", "q2", false],
+      ["unsaved", "patterns", "Несохранённые данные", "подтверждение ухода", "design", "S", "q2", false],
+      ["edit", "patterns", "Редактирование в таблице", "описание", "design", "M", "q3", false],
+      ["date", "patterns", "Выбор даты и периода", "описание", "design", "S", "q3", false],
+      ["toast", "patterns", "Уведомления", "тост, inline, диалог", "design", "S", "q3", false],
+      ["access", "patterns", "Нет доступа", "403, 500", "design", "S", "q3", false],
+      ["help", "patterns", "Help", "описание", "design", "M", "q4", false],
+      ["sb", "docs", "Шаблон страницы компонента", "Storybook", "both", "M", "y26", false],
+      ["sbp", "docs", "Шаблон страницы паттерна", "на примере таблицы", "design", "S", "y26", false]
+    ].map(([id, group, name, phase, lane, weight, q, crit]) => ({
+      id, group, name, phase, lane, weight, crit,
+      days: LEN[weight],
+      base: Q[q],
+      start: Q[q]
+    }));
+
+    const groups = [
+      ["components", "Компоненты"],
+      ["variables", "Переменные"],
+      ["patterns", "Паттерны"],
+      ["docs", "Документация"]
+    ];
+
+    const laneName = { design: "design", dev: "dev", both: "design + dev" };
+    const hint = document.getElementById("hint");
+    const rows = document.getElementById("rows");
+    const scale = document.getElementById("scale");
+    const todayEl = document.getElementById("today");
+    let filter = "all";
+    const collapsed = new Set();
+
+    function load() {
+      try {
+        const map = JSON.parse(localStorage.getItem(KEY) || "{}");
+        for (const t of tasks) if (typeof map[t.id] === "number") t.start = map[t.id];
+      } catch (_) { /* keep defaults */ }
+    }
+    function save() {
+      const map = {};
+      for (const t of tasks) map[t.id] = t.start;
+      localStorage.setItem(KEY, JSON.stringify(map));
+    }
+    function fmt(ts) {
+      const d = new Date(ts);
+      return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+    }
+    function quarter(ts) {
+      const d = new Date(ts);
+      if (d.getUTCFullYear() < 2027) return "до 31.12.2026";
+      return "Q" + (Math.floor(d.getUTCMonth() / 3) + 1) + " " + d.getUTCFullYear();
+    }
+    function xOf(ts) {
+      let i = 0;
+      while (i < monthStarts.length - 2 && ts >= monthStarts[i + 1]) i++;
+      const span = monthStarts[i + 1] - monthStarts[i];
+      const frac = Math.min(1, Math.max(0, (ts - monthStarts[i]) / span));
+      return i * MONTH_W + frac * MONTH_W;
+    }
+    function place(bar, task) {
+      const end = task.start + task.days * 86400000;
+      const left = xOf(task.start);
+      const width = Math.max(36, xOf(end) - left);
+      bar.style.left = left + "px";
+      bar.style.width = width + "px";
+    }
+    function clamp(task, ts) {
+      const max = RANGE_END - task.days * 86400000;
+      return Math.min(max, Math.max(RANGE_START, ts));
+    }
+    function meta(task) {
+      return laneName[task.lane] + " · " + task.weight + " · " + quarter(task.start);
+    }
+
+    function drawScale() {
+      const quarters = document.createElement("div");
+      quarters.className = "quarters";
+      const months = document.createElement("div");
+      months.className = "months";
+      const qLabels = [
+        [1, 1, "До 31.12"],
+        [2, 3, "Q1 2027"],
+        [5, 3, "Q2 2027"],
+        [8, 3, "Q3 2027"],
+        [11, 3, "Q4 2027"]
+      ];
+      for (const [col, span, text] of qLabels) {
+        const q = document.createElement("span");
+        q.textContent = text;
+        q.style.gridColumn = col + " / span " + span;
+        quarters.appendChild(q);
+      }
+      for (let i = 0; i < 13; i++) {
+        const m = document.createElement("span");
+        const date = new Date(monthStarts[i]);
+        m.textContent = MONTHS[date.getUTCMonth()];
+        if (date.getUTCMonth() === 0 || i === 0) {
+          m.textContent += " " + date.getUTCFullYear();
+          m.className = "year";
+        }
+        months.appendChild(m);
+      }
+      scale.replaceChildren(quarters, months);
+    }
+
+    function drawToday() {
+      const now = Date.now();
+      if (now < RANGE_START || now > RANGE_END) {
+        todayEl.hidden = true;
+        return;
+      }
+      todayEl.hidden = false;
+      todayEl.style.left = (292 + xOf(now)) + "px";
+    }
+
+    function render() {
+      const frag = document.createDocumentFragment();
+      for (const [gid, title] of groups) {
+        const mine = tasks.filter((t) => t.group === gid);
+        const visible = mine.filter((t) => filter === "all" || t.lane === filter);
+        const header = document.createElement("button");
+        header.type = "button";
+        header.className = "group" + (visible.length ? "" : " hide");
+        header.setAttribute("aria-expanded", String(!collapsed.has(gid)));
+        header.innerHTML = '<span class="gutter"><i class="caret"></i><span></span></span><span class="rest"></span>';
+        header.querySelector(".caret").textContent = collapsed.has(gid) ? "▸" : "▾";
+        header.querySelector(".gutter span").textContent = title + " · " + visible.length;
+        header.addEventListener("click", () => {
+          if (collapsed.has(gid)) collapsed.delete(gid);
+          else collapsed.add(gid);
+          render();
+        });
+        frag.appendChild(header);
+        for (const task of mine) {
+          const row = document.createElement("div");
+          row.className = "row";
+          const shown = (filter === "all" || task.lane === filter) && !collapsed.has(gid);
+          if (!shown) row.classList.add("hide");
+          const name = document.createElement("div");
+          name.className = "name";
+          name.innerHTML = "<b></b><small></small>";
+          name.querySelector("b").textContent = task.name;
+          name.querySelector("small").textContent = task.phase + " · " + meta(task);
+          const track = document.createElement("div");
+          track.className = "track";
+          const bar = document.createElement("button");
+          bar.type = "button";
+          bar.className = "bar " + task.lane + (task.crit ? " crit" : "");
+          bar.dataset.id = task.id;
+          bar.textContent = task.phase;
+          bar.setAttribute("aria-label", task.name + ", " + task.phase + ", " + meta(task) + ". Тяни, чтобы сдвинуть.");
+          place(bar, task);
+          bar.addEventListener("pointerdown", onDown);
+          bar.addEventListener("keydown", onKey);
+          track.appendChild(bar);
+          row.appendChild(name);
+          row.appendChild(track);
+          frag.appendChild(row);
+        }
+      }
+      rows.replaceChildren(frag);
+    }
+
+    function taskById(id) { return tasks.find((t) => t.id === id); }
+
+    function onDown(e) {
+      if (e.button !== 0) return;
+      const bar = e.currentTarget;
+      const task = taskById(bar.dataset.id);
+      const originX = e.clientX;
+      const originStart = task.start;
+      bar.classList.add("dragging");
+      bar.setPointerCapture(e.pointerId);
+      const move = (ev) => {
+        const days = Math.round((ev.clientX - originX) / (MONTH_W / 30.44) / 7) * 7;
+        task.start = clamp(task, originStart + days * 86400000);
+        place(bar, task);
+        hint.textContent = task.name + " → " + fmt(task.start) + ", " + quarter(task.start);
+      };
+      const up = (ev) => {
+        bar.classList.remove("dragging");
+        bar.releasePointerCapture(ev.pointerId);
+        bar.removeEventListener("pointermove", move);
+        bar.removeEventListener("pointerup", up);
+        bar.removeEventListener("pointercancel", up);
+        save();
+        const small = bar.parentElement.previousSibling.querySelector("small");
+        small.textContent = task.phase + " · " + meta(task);
+        bar.setAttribute("aria-label", task.name + ", " + task.phase + ", " + meta(task) + ". Тяни, чтобы сдвинуть.");
+      };
+      bar.addEventListener("pointermove", move);
+      bar.addEventListener("pointerup", up);
+      bar.addEventListener("pointercancel", up);
+    }
+
+    function onKey(e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      const task = taskById(e.currentTarget.dataset.id);
+      const dir = e.key === "ArrowRight" ? 7 : -7;
+      task.start = clamp(task, task.start + dir * 86400000);
+      place(e.currentTarget, task);
+      save();
+      hint.textContent = task.name + " → " + fmt(task.start) + ", " + quarter(task.start);
+      const small = e.currentTarget.parentElement.previousSibling.querySelector("small");
+      small.textContent = task.phase + " · " + meta(task);
+      e.currentTarget.setAttribute("aria-label", task.name + ", " + task.phase + ", " + meta(task) + ". Тяни, чтобы сдвинуть.");
+    }
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filter = btn.dataset.lane;
+        document.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        render();
+      });
+    });
+    document.getElementById("reset").addEventListener("click", () => {
+      localStorage.removeItem(KEY);
+      for (const t of tasks) t.start = t.base;
+      hint.textContent = "План снова как на 30.11.2026.";
+      render();
+    });
+
+    load();
+    drawScale();
+    drawToday();
+    render();
+    document.getElementById("scroll").scrollLeft = 0;
+  </script>
+</body>
+</html>
